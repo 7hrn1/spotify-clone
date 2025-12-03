@@ -8,7 +8,7 @@ interface SiderbarItemProps {
     active?: boolean;
     href: string;
 }
-const SidebarItem: React.FC<SiderbarItemProps> = ({ icon: Icon, label, active, href }) => {
+const SidebarItem = ({ icon: Icon, label, active, href }: SiderbarItemProps) => {
     return (
         <Link
             href={href}

@@ -1,12 +1,12 @@
 import Stripe from "stripe";
 
 export interface Song{
-    id: string;
-    user_id: string;
-    author: string;
-    title: string;
-    song_path: string;
-    image_path: string;
+    id: number;
+    user_id: string | null;
+    author: string | null;
+    title: string | null;
+    song_path: string | null;
+    image_path: string | null;
 
 }
 export interface UserDetails{

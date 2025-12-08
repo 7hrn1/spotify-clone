@@ -9,29 +9,29 @@ import { AiFillHeart, AiOutlineHeart } from "react-icons/ai";
 import toast from "react-hot-toast";
 
 interface LikeButtonProps {
-    songId: string;
+    songId: number;
 }
 
-const LikeButton = ({songId}: LikeButtonProps) => {
+const LikeButton = ({ songId }: LikeButtonProps) => {
     const router = useRouter();
     const supabaseClient = useSupabase().supabase;
     const authModal = useAuthModal();
-    const {user} = useUser();
+    const { user } = useUser();
     const [isLiked, setIsLiked] = useState(false);
 
     useEffect(() => {
-        if(!user?.id){
+        if (!user?.id) {
             return;
         }
         const fetchData = async () => {
-            const {data, error} = await supabaseClient
-            .from('liked_songs')
-            .select('*')
-            .eq('user_id', user.id)
-            .eq('song_id', Number(songId))
-            .single();
+            const { data, error } = await supabaseClient
+                .from('liked_songs')
+                .select('*')
+                .eq('user_id', user.id)
+                .eq('song_id', songId)
+                .single();
 
-            if(!error && data){
+            if (!error && data) {
                 setIsLiked(true);
             }
         }
@@ -41,31 +41,31 @@ const LikeButton = ({songId}: LikeButtonProps) => {
     const Icon = isLiked ? AiFillHeart : AiOutlineHeart;
 
     const handleLike = async () => {
-        if(!user){
+        if (!user) {
             return authModal.onOpen();
         }
 
-        if(isLiked){
-            const {error} = await supabaseClient
-            .from('liked_songs')
-            .delete()
-            .eq('user_id', user.id)
-            .eq('song_id', songId);
+        if (isLiked) {
+            const { error } = await supabaseClient
+                .from('liked_songs')
+                .delete()
+                .eq('user_id', user.id)
+                .eq('song_id', songId);
 
-            if(error){
+            if (error) {
                 toast.error(error.message);
             } else {
                 setIsLiked(false);
             }
         } else {
-            const {error} = await supabaseClient
-            .from('liked_songs')
-            .insert({
-                user_id: user.id,
-                song_id: songId
-            })
+            const { error } = await supabaseClient
+                .from('liked_songs')
+                .insert({
+                    user_id: user.id,
+                    song_id: songId
+                })
 
-            if(error){
+            if (error) {
                 toast.error(error.message);
             } else {
                 setIsLiked(true);
@@ -77,7 +77,7 @@ const LikeButton = ({songId}: LikeButtonProps) => {
 
     return (
         <button onClick={handleLike}>
-            <Icon color={isLiked ? '#22c55e' : '#fff'} size={25}/>
+            <Icon color={isLiked ? '#22c55e' : '#fff'} size={25} />
         </button>
     )
 }

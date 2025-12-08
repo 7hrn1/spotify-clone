@@ -5,21 +5,21 @@ import Image from "next/image";
 
 interface MediaItemProps {
     data: Song;
-    onClick?: (id: string) => void;
+    onClick?: (id: number) => void;
 }
 
-const MediaItem = ({data, onClick}: MediaItemProps) => {
+const MediaItem = ({ data, onClick }: MediaItemProps) => {
 
     const imageUrl = useLoadImage(data);
     const handleClick = () => {
-        if(onClick){
+        if (onClick) {
             return onClick(data.id);
         }
         // TODO: default turn on player
     }
     return (
         <div onClick={handleClick}
-        className="
+            className="
         flex
         items-center
         gap-x-3
@@ -38,10 +38,10 @@ const MediaItem = ({data, onClick}: MediaItemProps) => {
             overflow-hidden
             ">
                 <Image
-                fill
-                src={imageUrl || '/images/like-btn.png'}
-                alt="media item"
-                className="object-cover"/>
+                    fill
+                    src={imageUrl || '/images/like-btn.png'}
+                    alt="media item"
+                    className="object-cover" />
             </div>
             <div className="flex flex-col gap-y-1 overflow-hidden">
                 <p className="text-white truncate">

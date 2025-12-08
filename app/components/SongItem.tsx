@@ -7,14 +7,14 @@ import PlayButton from "./PlayButton";
 
 interface SongItemProps {
     data: Song;
-    onClick: (id: string) => void;
+    onClick: (id: number) => void;
 }
- const SongItem = ({data, onClick}: SongItemProps) => {
+const SongItem = ({ data, onClick }: SongItemProps) => {
     const imagePath = useLoadImage(data);
     return (
         <div
-        onClick={() => onClick(data.id)}
-        className="
+            onClick={() => onClick(data.id)}
+            className="
         relative
         group
         flex
@@ -30,7 +30,7 @@ interface SongItemProps {
         p-3
        ">
             <div
-            className="
+                className="
                 relative
                 aspect-square
                 w-full
@@ -39,21 +39,21 @@ interface SongItemProps {
                 overflow-hidden
             ">
                 <Image
-                className="object-cover"
-                fill
-                alt="Image"
-                src={imagePath || '/images/like-btn.png'}/>
+                    className="object-cover"
+                    fill
+                    alt="Image"
+                    src={imagePath || '/images/like-btn.png'} />
             </div>
             <div className="flex flex-col items-start w-full pt-4 gap-y-1">
                 <p className="font-semibold truncate w-full">
                     {data.title}
                 </p>
                 <p className="text-neutral-400 text-sm pb-4 w-full truncate">
-                  By {data.author}
+                    By {data.author}
                 </p>
             </div>
             <div className="absolute bottom-24 right-5">
-                <PlayButton/>
+                <PlayButton />
             </div>
         </div>
     )

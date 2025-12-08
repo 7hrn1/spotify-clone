@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { RxCaretLeft, RxCaretRight } from "react-icons/rx";
 import { twMerge } from "tailwind-merge";
 import { HiHome } from "react-icons/hi";
-import {BiSearch} from "react-icons/bi";
+import { BiSearch } from "react-icons/bi";
 import Button from "./Button";
 import useAuthModal from "@/hooks/useAuthModal";
-import { useSupabaseClient } from "@supabase/auth-helpers-react";
+import { useSupabase } from "@/providers/SupabaseProvider";
 import { useUser } from "@/hooks/useUser";
 import { FaUserAlt } from "react-icons/fa";
 import { toast } from "react-hot-toast";
@@ -16,17 +16,17 @@ interface HeaderProps {
     children: React.ReactNode;
     className?: string;
 }
-const Header = ({children, className}: HeaderProps) => {
+const Header = ({ children, className }: HeaderProps) => {
     const authModal = useAuthModal();
     const router = useRouter();
-    const supabaseClient = useSupabaseClient();
-    const {user} = useUser();
+    const { supabase } = useSupabase();
+    const { user } = useUser();
     const handleLogout = async () => {
-        const {error} = await supabaseClient.auth.signOut();
+        const { error } = await supabase.auth.signOut();
         // TODO: Reset any playing songs
         router.refresh();
-        if(error){
-           toast.error(error.message);
+        if (error) {
+            toast.error(error.message);
         } else {
             toast.success("Logged out");
         }
@@ -45,15 +45,15 @@ const Header = ({children, className}: HeaderProps) => {
                 items-center
                 justify-between
             ">
-            <div className="
+                <div className="
                 hidden
                 md:flex
                 gap-x-2
                 items-center
                 ">
-                <button
-                onClick={() => router.back()}
-                className="
+                    <button
+                        onClick={() => router.back()}
+                        className="
                     rounded-full
                     bg-black
                     flex
@@ -62,11 +62,11 @@ const Header = ({children, className}: HeaderProps) => {
                     hover:opacity-75
                     transition
                 ">
-                    <RxCaretLeft className="text-white" size={35}/>
-                </button>
-                <button
-                onClick={() => router.forward()}
-                className="
+                        <RxCaretLeft className="text-white" size={35} />
+                    </button>
+                    <button
+                        onClick={() => router.forward()}
+                        className="
                     rounded-full
                     bg-black
                     flex
@@ -75,11 +75,11 @@ const Header = ({children, className}: HeaderProps) => {
                     hover:opacity-75
                     transition
                 ">
-                    <RxCaretRight className="text-white" size={35}/>
-                </button>
-            </div>
-            <div className="flex md:hidden gap-x-2 items-center">
-                <button className="
+                        <RxCaretRight className="text-white" size={35} />
+                    </button>
+                </div>
+                <div className="flex md:hidden gap-x-2 items-center">
+                    <button className="
                     rounded-full
                     p-2
                     bg-white
@@ -89,9 +89,9 @@ const Header = ({children, className}: HeaderProps) => {
                     hover:opacity-75
                     transition
                 ">
-                    <HiHome size={20} className="text-black"/>
-                </button>
-                <button className="
+                        <HiHome size={20} className="text-black" />
+                    </button>
+                    <button className="
                     rounded-full
                     p-2
                     bg-white
@@ -101,50 +101,50 @@ const Header = ({children, className}: HeaderProps) => {
                     hover:opacity-75
                     transition
                 ">
-                    <BiSearch size={20} className="text-black"/>
-                </button>
-            </div>
-            <div className="
+                        <BiSearch size={20} className="text-black" />
+                    </button>
+                </div>
+                <div className="
                 flex
                 justify-between
                 items-center
                 gap-x-4
             ">
-                { user ? (
-                    <div className="flex gap-x-4 items-center">
-                        <Button onClick={handleLogout} className="bg-white px-6 py-2">Logout</Button>
-                        <Button onClick={() => router.push('/account')}
-                            className="bg-white">
-                            <FaUserAlt/>
-                        </Button>
-                    </div>
-                ): (
-                <>
-                <div>
-                    <Button
-                    onClick={authModal.onOpen}
-                    className="
+                    {user ? (
+                        <div className="flex gap-x-4 items-center">
+                            <Button onClick={handleLogout} className="bg-white px-6 py-2">Logout</Button>
+                            <Button onClick={() => router.push('/account')}
+                                className="bg-white">
+                                <FaUserAlt />
+                            </Button>
+                        </div>
+                    ) : (
+                        <>
+                            <div>
+                                <Button
+                                    onClick={authModal.onOpen}
+                                    className="
                         bg-transparent
                         text-neutral-300
                         font-semibold
                     ">
-                        Sign Up
-                    </Button>
-                </div>
-                <div>
-                    <Button
-                    onClick={authModal.onOpen}
-                    className="
+                                    Sign Up
+                                </Button>
+                            </div>
+                            <div>
+                                <Button
+                                    onClick={authModal.onOpen}
+                                    className="
                         bg-white
                         px-6
                         py-2
                     ">
-                        Log In
-                    </Button>
+                                    Log In
+                                </Button>
+                            </div>
+                        </>
+                    )}
                 </div>
-                </>
-            )}
-            </div>
             </div>
             {children}
         </div>

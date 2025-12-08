@@ -1,9 +1,9 @@
 //hooks/useUser.tsx
-import {User} from "@supabase/auth-helpers-nextjs";
-import { useSessionContext, useUser as useSupaUser } from "@supabase/auth-helpers-react";
-import {createContext, useState, useEffect, useContext} from "react";
+import { User } from "@supabase/supabase-js";
+import { createContext, useState, useEffect, useContext } from "react";
+import { useSupabase } from "../providers/SupabaseProvider";
 
-import {UserDetails, Subscription} from "../types"
+import { UserDetails, Subscription } from "../types";
 
 type UserContextType = {
     accessToken: string | null;
@@ -19,50 +19,67 @@ export const UserContext = createContext<UserContextType | undefined>(
 
 export interface Props {
     [propName: string]: any;
-
 }
 
 export const MyUserContextProvider = (props: Props) => {
-    const {
-        session,
-        isLoading: isLoadingUser,
-        supabaseClient: supabase
-    } = useSessionContext();
-
-    const user = useSupaUser();
-
-    const accessToken = session?.access_token ?? null;
+    const { supabase } = useSupabase();
+    const [user, setUser] = useState<User | null>(null);
+    const [accessToken, setAccessToken] = useState<string | null>(null);
+    const [isLoadingUser, setIsLoadingUser] = useState(true);
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
     const [subscription, setSubscription] = useState<Subscription | null>(null);
 
     const getUserDetails = () => supabase.from('users').select('*').single();
-    const getSubscription = (
-    ) => supabase
-    .from('subscriptions')
-    .select('*, prices(*, products(*))')
-    .in('status', ['trialing', 'active'])
-    .single();
+    const getSubscription = () => supabase
+        .from('subscriptions')
+        .select('*, prices(*, products(*))')
+        .in('status', ['trialing', 'active'])
+        .single();
+
+    // Get initial session
+    useEffect(() => {
+        const getSession = async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            setUser(session?.user ?? null);
+            setAccessToken(session?.access_token ?? null);
+            setIsLoadingUser(false);
+        };
+
+        getSession();
+
+        // Listen for auth changes
+        const { data: { subscription: authListener } } = supabase.auth.onAuthStateChange(
+            async (event, session) => {
+                setUser(session?.user ?? null);
+                setAccessToken(session?.access_token ?? null);
+            }
+        );
+
+        return () => {
+            authListener?.unsubscribe();
+        };
+    }, [supabase]);
 
     useEffect(() => {
-        if(user && !isLoadingData && !userDetails && !subscription){
+        if (user && !isLoadingData && !userDetails && !subscription) {
             setIsLoadingData(true);
 
-            Promise.allSettled([getUserDetails(),getSubscription()]).then(
+            Promise.allSettled([getUserDetails(), getSubscription()]).then(
                 (results) => {
                     const userDetailsPromise = results[0];
                     const subscriptionPromise = results[1];
 
-                    if(userDetailsPromise.status === 'fulfilled'){
-                        setUserDetails(userDetailsPromise.value.data);
+                    if (userDetailsPromise.status === 'fulfilled') {
+                        setUserDetails(userDetailsPromise.value.data as any);
                     }
-                    if(subscriptionPromise.status === 'fulfilled'){
-                        setSubscription(subscriptionPromise.value.data);
+                    if (subscriptionPromise.status === 'fulfilled') {
+                        setSubscription(subscriptionPromise.value.data as any);
                     }
                     setIsLoadingData(false);
                 }
             )
-        } else if(!user && !isLoadingUser && !isLoadingData){
+        } else if (!user && !isLoadingUser && !isLoadingData) {
             setUserDetails(null);
             setSubscription(null);
         }
@@ -77,14 +94,14 @@ export const MyUserContextProvider = (props: Props) => {
     }
 
     return (
-        <UserContext.Provider value={value} {...props}/>
+        <UserContext.Provider value={value} {...props} />
     )
 }
 
 export const useUser = () => {
     const context = useContext(UserContext);
 
-    if(context === undefined){
+    if (context === undefined) {
         throw new Error('useUser must be used within a MyUserContextProvider')
     }
 

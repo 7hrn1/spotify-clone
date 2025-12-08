@@ -1,10 +1,18 @@
 import Header from "../components/Header";
 import ListItem from "../components/ListItem";
+import getSongs from "@/actions/getSongs";
+import PageContent from "./components/PageContent";
 
-export default function Home() {
+// this page will not be cached. Data on this page will always be up-to-date
+export const revalidate = 0;
+
+export default async function Home() {
+  const songs = await getSongs();
+  console.log(songs);
+
   return (
     <div
-    className="
+      className="
     bg-neutral-900
     rounded-lg
     h-full
@@ -12,18 +20,18 @@ export default function Home() {
     overflow-hidden
     overflow-y-auto
    ">
-    <Header>
-      <div className="
+      <Header>
+        <div className="
         mb-2
       ">
-        <h1 className="
+          <h1 className="
           text-white
           text-3xl
           font-semibold
         ">
-          Welcome back
-        </h1>
-        <div className="
+            Welcome back
+          </h1>
+          <div className="
           grid
           grid-cols-1
           sm:grid-cols-2
@@ -32,36 +40,41 @@ export default function Home() {
           gap-3
           mt-4
         ">
-          <ListItem
-            image="/images/like-btn.png"
-            name="Liked Songs"
-            href="liked"
-          />
+            <ListItem
+              image="/images/like-btn.png"
+              name="Liked Songs"
+              href="liked"
+            />
+          </div>
         </div>
-      </div>
-    </Header>
-    <div className="
+      </Header>
+      <div className="
       mt-2
       mb-7
       px-6
     ">
-      <div className="
+        <div className="
         flex
         justify-between
         items-center
       ">
-        <h1 className="
+          <h1 className="
           text-white
           text-2xl
           font-semibold
         ">
-          Newest Songs
-        </h1>
+            Newest Songs
+          </h1>
+        </div>
+        <div>
+          {/* {songs.map((song) => (
+            <div key={song.id}>
+              <p>{song.title}</p>
+            </div>
+          ))} */}
+          <PageContent songs={songs}/>
+        </div>
       </div>
-      <div>
-        List of Songs
-      </div>
-    </div>
     </div>
   );
 }

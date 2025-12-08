@@ -1,0 +1,107 @@
+# Supabase Migration Walkthrough
+
+Successfully migrated from deprecated `@supabase/auth-helpers-nextjs` and `@supabase/auth-helpers-react` to `@supabase/ssr` to fix Next.js 16 compatibility issues.
+
+## Problem Resolved
+
+**Original Error**: `TypeError: nextCookies.get is not a function`
+
+**Root Cause**: The deprecated `@supabase/auth-helpers-nextjs` (v0.7.0) was incompatible with Next.js 16's async `cookies()` API.
+
+## Changes Made
+
+### Dependencies
+
+**Removed**:
+- `@supabase/auth-helpers-nextjs`
+- `@supabase/auth-helpers-react`
+
+**Added**:
+- `@supabase/ssr` (v2.x)
+
+### Server-Side Changes
+
+#### [getSongs.ts](file:///Users/Dev/projects/NextJS%20React/spotify-clone/actions/getSongs.ts)
+
+Migrated from `createServerComponentClient` to `createServerClient`:
+
+```typescript
+// Before
+import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
+const supabase = createServerComponentClient({ cookies });
+
+// After  
+import { createServerClient } from "@supabase/ssr";
+const cookieStore = await cookies();
+const supabase = createServerClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  {
+    cookies: {
+      getAll() { return cookieStore.getAll(); },
+      setAll(cookiesToSet) { /* ... */ }
+    }
+  }
+);
+```
+
+### Client-Side Changes
+
+#### [SupabaseProvider.tsx](file:///Users/Dev/projects/NextJS%20React/spotify-clone/providers/SupabaseProvider.tsx)
+
+- Replaced `createClientComponentClient` with `createBrowserClient`
+- Replaced `SessionContextProvider` with custom context provider
+- Exported [useSupabase](file:///Users/Dev/projects/NextJS%20React/spotify-clone/providers/SupabaseProvider.tsx#34-41) hook for accessing the Supabase client
+
+#### [useUser.tsx](file:///Users/Dev/projects/NextJS%20React/spotify-clone/hooks/useUser.tsx)
+
+- Replaced `useSessionContext` and `useSupaUser` with custom auth state management
+- Added `useEffect` to get initial session via `supabase.auth.getSession()`
+- Added `onAuthStateChange` listener for session updates
+- Maintains same API for consumer components
+
+#### Component Updates
+
+Updated all components using Supabase:
+- [Header.tsx](file:///Users/Dev/projects/NextJS%20React/spotify-clone/app/components/Header.tsx) - Replaced `useSupabaseClient` with [useSupabase](file:///Users/Dev/projects/NextJS%20React/spotify-clone/providers/SupabaseProvider.tsx#34-41)
+- [AuthModal.tsx](file:///Users/Dev/projects/NextJS%20React/spotify-clone/app/components/AuthModal.tsx) - Updated imports and hooks
+- [UploadModal.tsx](file:///Users/Dev/projects/NextJS%20React/spotify-clone/app/components/UploadModal.tsx) - Updated imports and hooks
+
+## Verification Results
+
+### ✅ Application Startup
+
+```
+✓ Next.js 16.0.7 (Turbopack)
+✓ Ready in 479ms
+✓ No TypeScript errors
+✓ No runtime errors
+```
+
+### ✅ Data Fetching
+
+Songs are being fetched successfully from Supabase:
+
+```javascript
+[
+  {
+    id: 1,
+    created_at: '2025-12-05T03:16:32.618643+00:00',
+    title: 'Clubs',
+    song_path: 'song-Clubs-misamgmw',
+    image_path: 'image-Clubs-misamgmw',
+    author: 'Jayden',
+    user_id: '4e22a15a-13c9-465b-b9ae-62bc352115b8'
+  }
+]
+```
+
+### ✅ Authentication
+
+- Auth hooks properly integrated
+- Session management working via custom context
+- Login/logout functionality maintained
+
+## Summary
+
+The migration successfully resolved the Next.js 16 compatibility issue. All core functionality (authentication, data fetching, session management) continues to work as expected with the new `@supabase/ssr` package.

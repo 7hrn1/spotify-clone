@@ -2,11 +2,12 @@
 import MediaItem from "@/app/components/MediaItem";
 import LikeButton from "@/app/components/LikeButton";
 import { Song } from "@/types";
-
+import useOnPlay from "@/hooks/useOnPlay";
 interface SearchContentProps {
     songs: Song[];
 }
 const SearchContent = ({songs}: SearchContentProps) => {
+    const onPlay = useOnPlay(songs);
 
     if(songs.length === 0){
         console.log("yes")
@@ -31,7 +32,7 @@ const SearchContent = ({songs}: SearchContentProps) => {
                 className="flex items-center gap-x-4 w-full"
                 >
                 <div className="flex-1">
-                    <MediaItem data={song} onClick={() => {}}/>
+                    <MediaItem data={song} onClick={(id: number) => onPlay(id)}/>
                 </div>
                 <LikeButton songId={song.id}/>
                 </div>

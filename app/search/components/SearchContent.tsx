@@ -1,6 +1,6 @@
 "use client"
 import MediaItem from "@/app/components/MediaItem";
-import SongItem from "@/app/components/SongItem";
+import LikeButton from "@/app/components/LikeButton";
 import { Song } from "@/types";
 
 interface SearchContentProps {
@@ -33,7 +33,7 @@ const SearchContent = ({songs}: SearchContentProps) => {
                 <div className="flex-1">
                     <MediaItem data={song} onClick={() => {}}/>
                 </div>
-                {/* TODO: add like button here */}
+                <LikeButton songId={song.id}/>
                 </div>
             ))}
         </div>

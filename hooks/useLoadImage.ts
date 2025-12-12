@@ -4,7 +4,7 @@ import { useSupabase } from "@/providers/SupabaseProvider";
 const useLoadImage = (song: Song) => {
     const supabaseClient = useSupabase().supabase;
 
-    if(!song) {
+    if(!song || !song.image_path) {
         return null;
     }
 

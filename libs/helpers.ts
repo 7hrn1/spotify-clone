@@ -23,7 +23,7 @@ export const postData = async ({
 
     console.log('POST REQUEST: ', url, data);
 
-    const respone = await fetch(url, {
+    const response = await fetch(url, {
         method: 'POST',
         headers: new Headers ({
             'Content-Type': 'application/json',
@@ -33,12 +33,12 @@ export const postData = async ({
     });
 
 
-    if(!respone.ok){
-        console.log("There's an error in post", {url, data, respone});
-        throw new Error(respone.statusText);
+    if(!response.ok){
+        console.log("There's an error in post", {url, data, response});
+        throw new Error(response.statusText);
     }
 
-    return respone.json();
+    return response.json();
 }
 
 export const toDateTime = (secs: number) => {

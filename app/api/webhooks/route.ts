@@ -22,6 +22,7 @@ const relevantEvents = new Set([
 export async function POST(request: Request){
     const body = await request.text();
     const sig = (await headers()).get('Stripe-Signature');
+    console.log("Webhook received:", { sig, bodyLength: body.length });
 
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
     let event: Stripe.Event;
@@ -73,7 +74,7 @@ export async function POST(request: Request){
                     throw new Error(`Unhandled relevant event type ${event.type}`);
             }
         } catch (error) {
-            console.log("Error processing relevant event", error);
+            console.log("Error processing relevant event", error, event.type);
             return new NextResponse("Webhook error", {status: 400});
         }
     }

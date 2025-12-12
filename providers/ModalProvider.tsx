@@ -4,8 +4,14 @@ import { useState, useEffect } from "react";
 
 import AuthModal from "@/app/components/AuthModal"
 import UploadModal from "@/app/components/UploadModal";
+import SubscribeModal from "@/app/components/SubscribeModal";
+import { ProductWithPrice } from "@/types";
 
-const ModalProvider = () => {
+interface ModalProviderProps {
+    products: ProductWithPrice[];
+}
+
+const ModalProvider = ({products}: ModalProviderProps) => {
     const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
@@ -20,6 +26,7 @@ const ModalProvider = () => {
         <>
             <AuthModal />
             <UploadModal />
+            <SubscribeModal products={products}/>
         </>
     )
 }

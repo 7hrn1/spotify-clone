@@ -35,7 +35,7 @@ export const MyUserContextProvider = (props: Props) => {
         .from('subscriptions')
         .select('*, prices(*, products(*))')
         .in('status', ['trialing', 'active'])
-        .single();
+        .maybeSingle();
 
     // Get initial session
     useEffect(() => {

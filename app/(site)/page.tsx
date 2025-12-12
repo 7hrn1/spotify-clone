@@ -9,9 +9,6 @@ export const revalidate = 0;
 export default async function Home() {
   const songs = await getSongs();
 
-  throw new Error('Test');
-  console.log(songs);
-
   return (
     <div
       className="
@@ -69,11 +66,6 @@ export default async function Home() {
           </h1>
         </div>
         <div>
-          {/* {songs.map((song) => (
-            <div key={song.id}>
-              <p>{song.title}</p>
-            </div>
-          ))} */}
           <PageContent songs={songs}/>
         </div>
       </div>

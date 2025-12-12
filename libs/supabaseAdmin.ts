@@ -64,6 +64,7 @@ const createOrRetrieveCustomer = async ({
     email:string,
     uuid: string,
 }) => {
+    console.log(`createOrRetrieveCustomer: uuid=${uuid}, email=${email}`);
 
     const {data, error} = await supabaseAdmin
     .from('customers')
@@ -86,7 +87,7 @@ const createOrRetrieveCustomer = async ({
 
         const {error: supabaseError} = await supabaseAdmin
         .from('customers')
-        .insert([{id: uuid, stripe_customer_id: customer.id}]);
+        .upsert([{id: uuid, stripe_customer_id: customer.id}]);
 
         if(supabaseError){
             throw supabaseError;
@@ -131,6 +132,7 @@ const manageSubscriptionStatusChange = async (
     customerId: string,
     createAction = false,
 ) => {
+    console.log(`manageSubscriptionStatusChange: subscriptionId=${subscriptionId}, customerId=${customerId}, createAction=${createAction}`);
     const {data: customerData, error:noCustomerError} = await supabaseAdmin
     .from('customers')
     .select('id')
@@ -138,6 +140,7 @@ const manageSubscriptionStatusChange = async (
     .single();
 
     if(noCustomerError){
+        console.error("Error fetching customer:", noCustomerError);
         throw noCustomerError;
     }
 
@@ -147,33 +150,51 @@ const manageSubscriptionStatusChange = async (
         expand: ["default_payment_method"],
     });
 
+    console.log("Subscription object:", JSON.stringify(subscription, null, 2));
+
+    const toDateTime = (secs: number | null | undefined) => {
+        var t = new Date('1970-01-01T00:30:00Z'); // Epoch
+        if (typeof secs === 'number') {
+             t.setSeconds(secs);
+        } else {
+             return null;
+        }
+        return t.toISOString();
+    };
+
+    // In Stripe API 2025-11-17.clover, current_period_start/end are on the subscription item, not the subscription itself
+    const subscriptionItem = subscription.items.data[0];
+
     const subscriptionData: Database["public"]["Tables"]["subscriptions"]["Insert"] = {
         id: subscription.id,
         user_id: uuid,
         // @ts-ignore
         status: subscription.status,
         metadata: subscription.metadata,
-        price_id: subscription.items.data[0].price.id,
+        price_id: subscriptionItem.price.id,
         // @ts-ignore
         quantity: subscription.quantity,
         cancel_at_period_end: subscription.cancel_at_period_end,
-        cancel_at: subscription.cancel_at ? toDateTime(subscription.cancel_at).toISOString() : null,
-        canceled_at: subscription.canceled_at ? toDateTime(subscription.canceled_at).toISOString() : null,
+        cancel_at: subscription.cancel_at ? toDateTime(subscription.cancel_at) : null,
+        canceled_at: subscription.canceled_at ? toDateTime(subscription.canceled_at) : null,
         // @ts-ignore
-        current_period_start: toDateTime(subscription.current_period_start).toISOString(),
+        current_period_start: toDateTime(subscriptionItem.current_period_start)!,
         // @ts-ignore
-        current_period_end: toDateTime(subscription.current_period_end).toISOString(),
-        created: toDateTime(subscription.created).toISOString(),
-        ended_at: subscription.ended_at ? toDateTime(subscription.ended_at).toISOString() : null,
-        trial_end: subscription.trial_end ? toDateTime(subscription.trial_end).toISOString() : null,
-        trial_start: subscription.trial_start ? toDateTime(subscription.trial_start).toISOString() : null,
+        current_period_end: toDateTime(subscriptionItem.current_period_end)!,
+        created: toDateTime(subscription.created)!,
+        ended_at: subscription.ended_at ? toDateTime(subscription.ended_at) : null,
+        trial_end: subscription.trial_end ? toDateTime(subscription.trial_end) : null,
+        trial_start: subscription.trial_start ? toDateTime(subscription.trial_start) : null,
     }
+
+    console.log("Upserting subscription data:", subscriptionData);
 
     const {error} = await supabaseAdmin
     .from('subscriptions')
     .upsert([subscriptionData]);
 
     if(error){
+        console.error("Error upserting subscription:", error);
         throw error;
     }
 
